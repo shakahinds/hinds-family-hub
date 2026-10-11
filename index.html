@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shaka Family Dashboard</title>
+<title>Hinds Family Dashboard</title>
 <style>
   :root {
     --bg: #f5f5f7;
@@ -15,6 +15,7 @@
     --candy: #3498db;
     --caylee: #e74c3c;
     --sarah: #2ecc71;
+    --shared: #f39c12;
     --shadow: 0 2px 12px rgba(0,0,0,0.08);
     --radius: 16px;
   }
@@ -22,15 +23,16 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 
-  /* ── Landing Page ── */
+  /* ── Pages ── */
   .page { display: none; min-height: 100vh; }
   .page.active { display: block; }
 
+  /* ── Landing Page ── */
   .landing { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem; }
   .landing h1 { font-size: 2.5rem; margin-bottom: 0.25rem; letter-spacing: -0.02em; }
   .landing .subtitle { color: var(--muted); font-size: 1.1rem; margin-bottom: 3rem; }
 
-  .family-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; max-width: 500px; width: 100%; }
+  .family-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; max-width: 650px; width: 100%; }
   .family-card {
     background: var(--card);
     border-radius: var(--radius);
@@ -46,18 +48,20 @@
   .family-card.candy:hover { border-color: var(--candy); }
   .family-card.caylee:hover { border-color: var(--caylee); }
   .family-card.sarah:hover { border-color: var(--sarah); }
+  .family-card.shared:hover { border-color: var(--shared); }
 
   .avatar { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2rem; color: white; font-weight: 700; }
   .shaka .avatar { background: var(--shaka); }
   .candy .avatar { background: var(--candy); }
   .caylee .avatar { background: var(--caylee); }
   .sarah .avatar { background: var(--sarah); }
+  .shared .avatar { background: var(--shared); border-radius: 24px; width: 80px; height: 80px; font-size: 2.2rem; }
 
   .family-card h3 { font-size: 1.2rem; margin-bottom: 0.25rem; }
   .family-card p { color: var(--muted); font-size: 0.85rem; }
 
   /* ── Dashboard Header ── */
-  .dash-header { background: var(--card); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; }
+  .dash-header { background: var(--card); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 10; }
   .back-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; padding: 0.25rem 0.5rem; border-radius: 8px; transition: background 0.2s; }
   .back-btn:hover { background: var(--bg); }
   .dash-header h2 { font-size: 1.3rem; flex: 1; }
@@ -85,63 +89,31 @@
   .candy-dash .dash-card { border-left-color: var(--candy); }
   .caylee-dash .dash-card { border-left-color: var(--caylee); }
   .sarah-dash .dash-card { border-left-color: var(--sarah); }
-
-  /* ── Shared Dashboard (fun) ── */
-  .shared-dash .dash-card {
-    border-radius: 14px;
-    background: linear-gradient(135deg, #fff 0%, #fef9f0 100%);
-  }
+  .shared-dash .dash-card { border-left-color: var(--shared); }
 
   /* ── Kid Styling ── */
   .kid-theme { background: var(--bg); }
   .kid-theme .dash-card { border-radius: 18px; border-left-width: 5px; }
   .kid-theme .section-title { font-size: 1.15rem; }
-  .kid-theme .family-card { border-radius: 22px; padding: 2.2rem 1.5rem; }
   .kid-theme .avatar { width: 80px; height: 80px; font-size: 2.2rem; border-radius: 24px; }
 
-  /* Caylee fun colors */
-  .caylee-fun {
-    --card: linear-gradient(135deg, #fff 0%, #ffeef5 100%);
-    --bg: #fff5f7;
-  }
   .caylee-fun .dash-card {
     border-radius: 20px;
     border-left-width: 5px;
     background: linear-gradient(135deg, #fff 0%, #ffe8f0 100%);
     box-shadow: 0 4px 16px rgba(231,76,60,0.1);
   }
-  .caylee-fun .avatar {
-    border-radius: 28px;
-    width: 84px; height: 84px; font-size: 2.4rem;
-  }
-  .caylee-fun .dash-card::after {
-    content: '✨';
-    position: absolute; top: 8px; right: 12px; font-size: 0.8rem;
-  }
+  .caylee-fun .avatar { border-radius: 28px; width: 84px; height: 84px; font-size: 2.4rem; }
 
-  /* Sarah fun colors */
-  .sarah-fun {
-    --bg: #f0fff4;
-  }
   .sarah-fun .dash-card {
     border-radius: 20px;
     border-left-width: 5px;
     background: linear-gradient(135deg, #fff 0%, #e8fff0 100%);
     box-shadow: 0 4px 16px rgba(46,204,113,0.1);
   }
-  .sarah-fun .avatar {
-    border-radius: 28px;
-    width: 84px; height: 84px; font-size: 2.4rem;
-  }
-  .sarah-fun .dash-card::after {
-    content: '🎮';
-    position: absolute; top: 8px; right: 12px; font-size: 0.8rem;
-  }
+  .sarah-fun .avatar { border-radius: 28px; width: 84px; height: 84px; font-size: 2.4rem; }
 
-  /* ── Shared dashboard fun styling ── */
-  .shared-theme {
-    --bg: linear-gradient(135deg, #fef9f0 0%, #fff5f7 50%, #f0fff4 100%);
-  }
+  .shared-theme { background: linear-gradient(135deg, #fef9f0 0%, #fff5f7 50%, #f0fff4 100%); }
   .shared-theme .dash-card {
     border-radius: 18px;
     border-left-width: 5px;
@@ -162,10 +134,7 @@
     position: relative;
     overflow: hidden;
   }
-  .piggy::before {
-    content: '';
-    position: absolute; top: 0; left: 0; right: 0; height: 4px;
-  }
+  .piggy::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
   .piggy.caylee-pig::before { background: var(--caylee); }
   .piggy.sarah-pig::before { background: var(--sarah); }
   .piggy .pig-emoji { font-size: 2rem; margin-bottom: 0.5rem; }
@@ -173,28 +142,61 @@
   .piggy .pig-amount { font-size: 1.8rem; font-weight: 800; }
   .piggy .pig-interest { font-size: 0.75rem; color: #27ae60; margin-top: 0.25rem; }
 
-  /* ── Grocery List ── */
+  /* ── Grocery List (BIG & VISIBLE) ── */
+  .grocery-header {
+    display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;
+  }
+  .grocery-input-row {
+    display: flex; gap: 0.5rem; margin-bottom: 1rem;
+  }
+  .grocery-input-row input {
+    flex: 1; padding: 0.7rem 1rem; border-radius: 10px;
+    border: 2px solid var(--border); font-size: 1rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  .grocery-input-row input:focus { border-color: var(--shared); }
+  .grocery-input-row button {
+    padding: 0.7rem 1.2rem; border-radius: 10px; border: none;
+    background: var(--shared); color: white; font-weight: 600;
+    font-size: 1rem; cursor: pointer; transition: background 0.2s;
+  }
+  .grocery-input-row button:hover { background: #d68910; }
+
   .grocery-list { list-style: none; }
   .grocery-list li {
-    padding: 0.6rem 1rem;
-    border-radius: 10px;
-    margin-bottom: 0.4rem;
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
+    margin-bottom: 0.5rem;
     background: var(--card);
-    display: flex; align-items: center; gap: 0.75rem;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    display: flex; align-items: center; gap: 1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.2s, transform 0.15s;
+    font-size: 1.05rem;
+    border: 2px solid transparent;
   }
-  .grocery-list li:hover { background: #f9f9f9; }
+  .grocery-list li:hover { background: #fef9f0; transform: translateX(4px); }
   .grocery-list li .check {
-    width: 22px; height: 22px; border-radius: 6px;
+    width: 28px; height: 28px; border-radius: 8px;
     border: 2px solid var(--border);
     display: flex; align-items: center; justify-content: center;
-    font-size: 0.8rem;
+    font-size: 1rem;
     flex-shrink: 0;
+    transition: background 0.2s, border-color 0.2s;
   }
   .grocery-list li.checked .check { background: #27ae60; border-color: #27ae60; color: white; }
   .grocery-list li.checked span { text-decoration: line-through; color: var(--muted); }
+  .grocery-list li .delete-btn {
+    margin-left: auto; background: none; border: none;
+    font-size: 1.1rem; cursor: pointer; opacity: 0.3;
+    transition: opacity 0.2s;
+  }
+  .grocery-list li .delete-btn:hover { opacity: 1; }
+  .grocery-count {
+    font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem;
+    padding: 0.4rem 0.8rem; background: var(--card);
+    border-radius: 8px; display: inline-block;
+  }
 
   /* ── Chore Grid ── */
   .chore-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; }
@@ -207,7 +209,7 @@
   .chore-card .chore-info p { font-size: 0.75rem; color: var(--muted); }
 
   /* ── Responsive ── */
-  @media (max-width: 600px) {
+  @media (max-width: 700px) {
     .family-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
     .dash-body { padding: 1rem; }
     .cards-row { grid-template-columns: 1fr; }
@@ -219,8 +221,8 @@
 <!-- ═══════════════ LANDING PAGE ═══════════════ -->
 <div id="landing" class="page active">
   <div class="landing">
-    <h1>👨‍👩‍👧‍👧 Shaka's Family</h1>
-    <p class="subtitle">Tap a person to open their dashboard</p>
+    <h1>👨‍👩‍👧‍👧 Hinds Family</h1>
+    <p class="subtitle">Tap a person or the hub to open their dashboard</p>
     <div class="family-grid">
       <div class="family-card shaka" onclick="openDash('shaka')">
         <div class="avatar">S</div>
@@ -242,6 +244,11 @@
         <h3>Sarah</h3>
         <p>Game Builder · 11</p>
       </div>
+      <div class="family-card shared" onclick="openDash('shared')" style="grid-column: 1 / -1; max-width: 300px; justify-self: center;">
+        <div class="shared-icon" style="font-size: 2.5rem;">🏠</div>
+        <h3>Family Hub</h3>
+        <p>Shared tasks & lists</p>
+      </div>
     </div>
   </div>
 </div>
@@ -250,60 +257,34 @@
 <div id="shaka" class="page shaka-dash">
   <div class="dash-header">
     <button class="back-btn" onclick="showPage('landing')">←</button>
-    <div>
-      <h2>Shaka's Dashboard</h2>
-      <span class="role">Manager & Dad</span>
-    </div>
+    <div><h2>Shaka's Dashboard</h2><span class="role">Manager & Dad</span></div>
   </div>
   <div class="dash-body">
     <div class="section">
       <div class="section-title"><span class="icon">✈️</span> Upcoming Travel</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Family Vacation</h4>
-          <div class="meta">TBD — Planning needed</div>
-          <div class="value">—</div>
-        </div>
-        <div class="dash-card">
-          <h4>Next Trip</h4>
-          <div class="meta">Work travel</div>
-          <div class="value">—</div>
-        </div>
+        <div class="dash-card"><h4>Family Vacation</h4><div class="meta">TBD — Planning needed</div><div class="value">—</div></div>
+        <div class="dash-card"><h4>Next Trip</h4><div class="meta">Work travel</div><div class="value">—</div></div>
       </div>
     </div>
     <div class="section">
       <div class="section-title"><span class="icon">📅</span> Calendar</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Today</h4>
-          <div class="meta" id="shaka-today"></div>
-        </div>
-        <div class="dash-card">
-          <h4>This Week</h4>
-          <div class="meta">3 meetings</div>
-        </div>
+        <div class="dash-card"><h4>Today</h4><div class="meta" id="shaka-today"></div></div>
+        <div class="dash-card"><h4>This Week</h4><div class="meta">3 meetings</div></div>
       </div>
     </div>
     <div class="section">
       <div class="section-title"><span class="icon">💼</span> Meetings</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Standup</h4>
-          <div class="meta">Daily · 9:30 AM</div>
-        </div>
-        <div class="dash-card">
-          <h4>Sprint Review</h4>
-          <div class="meta">Weekly</div>
-        </div>
+        <div class="dash-card"><h4>Standup</h4><div class="meta">Daily · 9:30 AM</div></div>
+        <div class="dash-card"><h4>Sprint Review</h4><div class="meta">Weekly</div></div>
       </div>
     </div>
     <div class="section">
       <div class="section-title"><span class="icon">🤝</span> Networking</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Industry Events</h4>
-          <div class="meta">Keep track of upcoming events</div>
-        </div>
+        <div class="dash-card"><h4>Industry Events</h4><div class="meta">Keep track of upcoming events</div></div>
       </div>
     </div>
   </div>
@@ -313,58 +294,34 @@
 <div id="candy" class="page candy-dash">
   <div class="dash-header">
     <button class="back-btn" onclick="showPage('landing')">←</button>
-    <div>
-      <h2>Candy's Dashboard</h2>
-      <span class="role">Mom & Family Coordinator</span>
-    </div>
+    <div><h2>Candy's Dashboard</h2><span class="role">Mom & Family Coordinator</span></div>
   </div>
   <div class="dash-body">
     <div class="section">
       <div class="section-title"><span class="icon">🎉</span> Kids Events</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Caylee — School Event</h4>
-          <div class="meta">TBD</div>
-        </div>
-        <div class="dash-card">
-          <h4>Sarah — Game Jam</h4>
-          <div class="meta">TBD</div>
-        </div>
+        <div class="dash-card"><h4>Caylee — School Event</h4><div class="meta">TBD</div></div>
+        <div class="dash-card"><h4>Sarah — Game Jam</h4><div class="meta">TBD</div></div>
       </div>
     </div>
     <div class="section">
       <div class="section-title"><span class="icon">⛳</span> Golf Events</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Golf Tournament</h4>
-          <div class="meta">Schedule upcoming events</div>
-        </div>
+        <div class="dash-card"><h4>Golf Tournament</h4><div class="meta">Schedule upcoming events</div></div>
       </div>
     </div>
     <div class="section">
       <div class="section-title"><span class="icon">🚣</span> Dragon Boat Schedule</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Practice Sessions</h4>
-          <div class="meta">Weekly schedule</div>
-        </div>
-        <div class="dash-card">
-          <h4>Upcoming Races</h4>
-          <div class="meta">Track events</div>
-        </div>
+        <div class="dash-card"><h4>Practice Sessions</h4><div class="meta">Weekly schedule</div></div>
+        <div class="dash-card"><h4>Upcoming Races</h4><div class="meta">Track events</div></div>
       </div>
     </div>
     <div class="section">
       <div class="section-title"><span class="icon">🏫</span> School Schedule</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Caylee — Term Dates</h4>
-          <div class="meta">School calendar</div>
-        </div>
-        <div class="dash-card">
-          <h4>Sarah — Term Dates</h4>
-          <div class="meta">School calendar</div>
-        </div>
+        <div class="dash-card"><h4>Caylee — Term Dates</h4><div class="meta">School calendar</div></div>
+        <div class="dash-card"><h4>Sarah — Term Dates</h4><div class="meta">School calendar</div></div>
       </div>
     </div>
   </div>
@@ -374,54 +331,33 @@
 <div id="caylee" class="page caylee-dash caylee-fun kid-theme">
   <div class="dash-header">
     <button class="back-btn" onclick="showPage('landing')">←</button>
-    <div>
-      <h2>Caylee's Dashboard ✨</h2>
-      <span class="role">Creative Superstar · 13</span>
-    </div>
+    <div><h2>Caylee's Dashboard ✨</h2><span class="role">Creative Superstar · 13</span></div>
   </div>
   <div class="dash-body">
     <div class="section">
       <div class="section-title"><span class="icon">📚</span> School Assignments</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Current Assignments</h4>
-          <div class="meta">Track homework & projects</div>
-        </div>
-        <div class="dash-card">
-          <h4>Due This Week</h4>
-          <div class="meta">Don't forget deadlines!</div>
-        </div>
+        <div class="dash-card"><h4>Current Assignments</h4><div class="meta">Track homework & projects</div></div>
+        <div class="dash-card"><h4>Due This Week</h4><div class="meta">Don't forget deadlines!</div></div>
       </div>
     </div>
     <div class="section">
       <div class="section-title"><span class="icon">🎨</span> Creative Projects</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Active Projects</h4>
-          <div class="meta">Writing, art, whatever you're creating</div>
-        </div>
-        <div class="dash-card">
-          <h4>Ideas & Inspiration</h4>
-          <div class="meta">Your creative playground</div>
-        </div>
+        <div class="dash-card"><h4>Active Projects</h4><div class="meta">Writing, art, whatever you're creating</div></div>
+        <div class="dash-card"><h4>Ideas & Inspiration</h4><div class="meta">Your creative playground</div></div>
       </div>
     </div>
     <div class="section">
       <div class="section-title"><span class="icon">📅</span> School Calendar</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Key Dates</h4>
-          <div class="meta">Tests, field trips, holidays</div>
-        </div>
+        <div class="dash-card"><h4>Key Dates</h4><div class="meta">Tests, field trips, holidays</div></div>
       </div>
     </div>
     <div class="section">
       <div class="section-title"><span class="icon">⏰</span> Homework Schedule</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Study Blocks</h4>
-          <div class="meta">Plan your best work time</div>
-        </div>
+        <div class="dash-card"><h4>Study Blocks</h4><div class="meta">Plan your best work time</div></div>
       </div>
     </div>
   </div>
@@ -431,54 +367,33 @@
 <div id="sarah" class="page sarah-dash sarah-fun kid-theme">
   <div class="dash-header">
     <button class="back-btn" onclick="showPage('landing')">←</button>
-    <div>
-      <h2>Sarah's Dashboard 🎮</h2>
-      <span class="role">Game Builder · 11</span>
-    </div>
+    <div><h2>Sarah's Dashboard 🎮</h2><span class="role">Game Builder · 11</span></div>
   </div>
   <div class="dash-body">
     <div class="section">
       <div class="section-title"><span class="icon">📚</span> School Assignments</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Current Assignments</h4>
-          <div class="meta">Track homework & projects</div>
-        </div>
-        <div class="dash-card">
-          <h4>Due This Week</h4>
-          <div class="meta">Don't forget deadlines!</div>
-        </div>
+        <div class="dash-card"><h4>Current Assignments</h4><div class="meta">Track homework & projects</div></div>
+        <div class="dash-card"><h4>Due This Week</h4><div class="meta">Don't forget deadlines!</div></div>
       </div>
     </div>
     <div class="section">
       <div class="section-title"><span class="icon">📝</span> Homework Schedule</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Study Time</h4>
-          <div class="meta">Plan your homework blocks</div>
-        </div>
+        <div class="dash-card"><h4>Study Time</h4><div class="meta">Plan your homework blocks</div></div>
       </div>
     </div>
     <div class="section">
       <div class="section-title"><span class="icon">📅</span> School Calendar</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Key Dates</h4>
-          <div class="meta">Tests, field trips, holidays</div>
-        </div>
+        <div class="dash-card"><h4>Key Dates</h4><div class="meta">Tests, field trips, holidays</div></div>
       </div>
     </div>
     <div class="section">
       <div class="section-title"><span class="icon">🎮</span> Game Projects</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>My Games</h4>
-          <div class="meta">What are you building? 🕹️</div>
-        </div>
-        <div class="dash-card">
-          <h4>Learning Goals</h4>
-          <div class="meta">Scratch, Python, p5.js… pick a quest!</div>
-        </div>
+        <div class="dash-card"><h4>My Games</h4><div class="meta">What are you building? 🕹️</div></div>
+        <div class="dash-card"><h4>Learning Goals</h4><div class="meta">Scratch, Python, p5.js… pick a quest!</div></div>
       </div>
     </div>
   </div>
@@ -488,10 +403,7 @@
 <div id="shared" class="page shared-theme shared-dash">
   <div class="dash-header">
     <button class="back-btn" onclick="showPage('landing')">←</button>
-    <div>
-      <h2>Family Hub 🏠</h2>
-      <span class="role">Everything for everyone</span>
-    </div>
+    <div><h2>Family Hub 🏠</h2><span class="role">Everything for everyone</span></div>
   </div>
   <div class="dash-body">
     <!-- Vacation Countdown -->
@@ -510,22 +422,24 @@
     <div class="section">
       <div class="section-title"><span class="icon">🎉</span> Family Events</div>
       <div class="cards-row">
-        <div class="dash-card">
-          <h4>Upcoming Events</h4>
-          <div class="meta">Add family events to track them</div>
-        </div>
+        <div class="dash-card"><h4>Upcoming Events</h4><div class="meta">Add family events to track them</div></div>
       </div>
     </div>
 
-    <!-- Groceries -->
+    <!-- Groceries (BIG, VISIBLE, INTERACTIVE) -->
     <div class="section">
       <div class="section-title"><span class="icon">🛒</span> Grocery List</div>
+      <div class="grocery-input-row">
+        <input type="text" id="grocery-input" placeholder="Add an item (e.g. Milk, Bread)..." onkeydown="if(event.key==='Enter')addGrocery()">
+        <button onclick="addGrocery()">+ Add</button>
+      </div>
+      <div class="grocery-count" id="grocery-count">0 items</div>
       <ul class="grocery-list" id="grocery-list">
-        <li onclick="toggleGrocery(this)"><div class="check"></div><span>Milk</span></li>
-        <li onclick="toggleGrocery(this)"><div class="check"></div><span>Eggs</span></li>
-        <li onclick="toggleGrocery(this)"><div class="check"></div><span>Bread</span></li>
-        <li onclick="toggleGrocery(this)"><div class="check"></div><span>Fruits</span></li>
-        <li onclick="toggleGrocery(this)"><div class="check"></div><span>Snacks</span></li>
+        <li onclick="toggleGrocery(this)"><div class="check"></div><span>Milk</span><button class="delete-btn" onclick="event.stopPropagation();deleteGrocery(this.parentElement)">✕</button></li>
+        <li onclick="toggleGrocery(this)"><div class="check"></div><span>Eggs</span><button class="delete-btn" onclick="event.stopPropagation();deleteGrocery(this.parentElement)">✕</button></li>
+        <li onclick="toggleGrocery(this)"><div class="check"></div><span>Bread</span><button class="delete-btn" onclick="event.stopPropagation();deleteGrocery(this.parentElement)">✕</button></li>
+        <li onclick="toggleGrocery(this)"><div class="check"></div><span>Fruits</span><button class="delete-btn" onclick="event.stopPropagation();deleteGrocery(this.parentElement)">✕</button></li>
+        <li onclick="toggleGrocery(this)"><div class="check"></div><span>Snacks</span><button class="delete-btn" onclick="event.stopPropagation();deleteGrocery(this.parentElement)">✕</button></li>
       </ul>
     </div>
 
@@ -567,25 +481,47 @@
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.getElementById(id).classList.add('active');
   }
-  function openDash(person) {
-    showPage(person);
-  }
+  function openDash(person) { showPage(person); }
 
-  // ── Grocery Toggle ──
+  // ── Grocery List ──
   function toggleGrocery(li) {
     li.classList.toggle('checked');
-    const check = li.querySelector('.check');
-    check.textContent = li.classList.contains('checked') ? '✓' : '';
+    li.querySelector('.check').textContent = li.classList.contains('checked') ? '✓' : '';
+  }
+  function deleteGrocery(li) {
+    li.style.opacity = '0';
+    li.style.transform = 'translateX(100px)';
+    li.style.transition = 'all 0.3s';
+    setTimeout(() => { li.remove(); updateGroceryCount(); }, 300);
+  }
+  function addGrocery() {
+    const input = document.getElementById('grocery-input');
+    const text = input.value.trim();
+    if (!text) return;
+    const li = document.createElement('li');
+    li.onclick = function() { toggleGrocery(this); };
+    li.innerHTML = `<div class="check"></div><span>${text}</span><button class="delete-btn" onclick="event.stopPropagation();deleteGrocery(this.parentElement)">✕</button>`;
+    li.style.opacity = '0';
+    li.style.transform = 'translateY(-10px)';
+    li.style.transition = 'all 0.2s';
+    document.getElementById('grocery-list').appendChild(li);
+    requestAnimationFrame(() => { li.style.opacity = '1'; li.style.transform = 'translateY(0)'; });
+    input.value = '';
+    updateGroceryCount();
+  }
+  function updateGroceryCount() {
+    const total = document.querySelectorAll('#grocery-list li').length;
+    const checked = document.querySelectorAll('#grocery-list li.checked').length;
+    document.getElementById('grocery-count').textContent = `${checked}/${total} completed`;
   }
 
-  // ── Set today's date ──
+  // ── Init ──
   document.addEventListener('DOMContentLoaded', () => {
     const today = new Date();
     const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
     const el = document.getElementById('shaka-today');
     if (el) el.textContent = today.toLocaleDateString('en-US', opts);
 
-    // Vacation countdown (set date here — change "2026-12-20" to your date)
     const vacDate = new Date('2026-12-20');
     const diff = vacDate - today;
     const daysLeft = Math.ceil(diff / (1000 * 60 * 60 * 24));
@@ -593,6 +529,8 @@
     if (countdownEl && daysLeft > 0) {
       countdownEl.textContent = daysLeft + ' days';
     }
+
+    updateGroceryCount();
   });
 </script>
 </body>
