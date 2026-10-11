@@ -16,6 +16,7 @@ import hashlib
 from contextlib import contextmanager
 
 from fastapi import FastAPI, HTTPException, Depends
+from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from typing import List
@@ -45,6 +46,16 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# ── Serve dashboard at root ──
+import os
+
+@app.get("/")
+async def serve_dashboard():
+    """Serve the family dashboard HTML file."""
+    html_path = os.path.join(os.path.dirname(__file__), "index.html")
+    with open(html_path, "r") as f:
+        return HTMLResponse(content=f.read())
 
 # ── DB helper (auto-init on startup) ──
 # Note: startup handled by lifespan above

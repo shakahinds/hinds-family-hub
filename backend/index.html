@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hinds Family Dashboard</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --text: #1d1d1f;
+    --muted: #86868b;
+    --border: #d2d2d7;
+    --shaka: #2c3e50;
+    --candy: #3498db;
+    --caylee: #e74c3c;
+    --sarah: #2ecc71;
+    --shared: #f39c12;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── Pages ── */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ── Landing Page ── */
+  .landing { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem; }
+  .landing h1 { font-size: 2.5rem; margin-bottom: 0.25rem; letter-spacing: -0.02em; }
+  .landing .subtitle { color: var(--muted); font-size: 1.1rem; margin-bottom: 3rem; }
+  .family-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; max-width: 650px; width: 100%; }
+  .family-card {
+    background: var(--card); border-radius: var(--radius); padding: 2rem 1.5rem;
+    text-align: center; cursor: pointer; box-shadow: var(--shadow);
+    transition: transform 0.2s, box-shadow 0.2s; border: 3px solid transparent;
+  }
+  .family-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+  .family-card.shaka:hover { border-color: var(--shaka); }
+  .family-card.candy:hover { border-color: var(--candy); }
+  .family-card.caylee:hover { border-color: var(--caylee); }
+  .family-card.sarah:hover { border-color: var(--sarah); }
+  .family-card.shared:hover { border-color: var(--shared); }
+  .avatar { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2rem; color: white; font-weight: 700; }
+  .shaka .avatar { background: var(--shaka); }
+  .candy .avatar { background: var(--candy); }
+  .caylee .avatar { background: var(--caylee); }
+  .sarah .avatar { background: var(--sarah); }
+  .shared .avatar { background: var(--shared); border-radius: 24px; width: 80px; height: 80px; font-size: 2.2rem; }
+  .family-card h3 { font-size: 1.2rem; margin-bottom: 0.25rem; }
+  .family-card p { color: var(--muted); font-size: 0.85rem; }
+
+  /* ── Dashboard Header ── */
+  .dash-header { background: var(--card); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 10; }
+  .back-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; padding: 0.25rem 0.5rem; border-radius: 8px; transition: background 0.2s; }
+  .back-btn:hover { background: var(--bg); }
+  .dash-header h2 { font-size: 1.3rem; flex: 1; }
+  .dash-header .role { color: var(--muted); font-size: 0.85rem; }
+
+  /* ── Sections ── */
+  .dash-body { padding: 1.5rem 2rem; max-width: 900px; margin: 0 auto; }
+  .section { margin-bottom: 2rem; }
+  .section-title { font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+  .section-title .icon { font-size: 1.1rem; }
+  .cards-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+  .dash-card { background: var(--card); border-radius: 12px; padding: 1rem; box-shadow: var(--shadow); border-left: 4px solid var(--border); }
+  .dash-card h4 { font-size: 0.9rem; margin-bottom: 0.25rem; }
+  .dash-card .meta { color: var(--muted); font-size: 0.8rem; }
+  .dash-card .value { font-size: 1.4rem; font-weight: 700; margin-top: 0.25rem; }
+  .shaka-dash .dash-card { border-left-color: var(--shaka); }
+  .candy-dash .dash-card { border-left-color: var(--candy); }
+  .caylee-dash .dash-card { border-left-color: var(--caylee); }
+  .sarah-dash .dash-card { border-left-color: var(--sarah); }
+  .shared-dash .dash-card { border-left-color: var(--shared); }
+
+  /* ── Kid Styling ── */
+  .kid-theme { background: var(--bg); }
+  .kid-theme .dash-card { border-radius: 18px; border-left-width: 5px; }
+  .kid-theme .section-title { font-size: 1.15rem; }
+  .kid-theme .avatar { width: 80px; height: 80px; font-size: 2.2rem; border-radius: 24px; }
+  .caylee-fun .dash-card { border-radius: 20px; border-left-width: 5px; background: linear-gradient(135deg, #fff 0%, #ffe8f0 100%); box-shadow: 0 4px 16px rgba(231,76,60,0.1); }
+  .caylee-fun .avatar { border-radius: 28px; width: 84px; height: 84px; font-size: 2.4rem; }
+  .sarah-fun .dash-card { border-radius: 20px; border-left-width: 5px; background: linear-gradient(135deg, #fff 0%, #e8fff0 100%); box-shadow: 0 4px 16px rgba(46,204,113,0.1); }
+  .sarah-fun .avatar { border-radius: 28px; width: 84px; height: 84px; font-size: 2.4rem; }
+  .shared-theme { background: linear-gradient(135deg, #fef9f0 0%, #fff5f7 50%, #f0fff4 100%); }
+  .shared-theme .dash-card { border-radius: 18px; border-left-width: 5px; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+
+  /* ── PIN Gate ── */
+  .pin-overlay {
+    display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center;
+  }
+  .pin-overlay.active { display: flex; }
+  .pin-box {
+    background: var(--card); border-radius: 20px; padding: 2rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2); text-align: center;
+    max-width: 320px; width: 90%;
+  }
+  .pin-box h3 { margin-bottom: 0.5rem; }
+  .pin-box p { color: var(--muted); font-size: 0.85rem; margin-bottom: 1rem; }
+  .pin-input {
+    font-size: 2rem; width: 120px; text-align: center; padding: 0.5rem;
+    border: 2px solid var(--border); border-radius: 12px; outline: none;
+    letter-spacing: 1rem;
+  }
+  .pin-input:focus { border-color: var(--shared); }
+  .pin-btn {
+    margin-top: 1rem; padding: 0.7rem 2rem; border-radius: 10px; border: none;
+    background: var(--shared); color: white; font-weight: 600; font-size: 1rem;
+    cursor: pointer;
+  }
+  .pin-close {
+    margin-top: 0.75rem; background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 0.85rem;
+  }
+  .pin-error { color: #e74c3c; font-size: 0.85rem; margin-top: 0.5rem; min-height: 1.2em; }
+
+  /* ── Parent unlock indicator ── */
+  .parent-badge {
+    display: none; background: #27ae60; color: white; font-size: 0.75rem;
+    padding: 0.2rem 0.6rem; border-radius: 8px; margin-left: 0.5rem;
+  }
+  .parent-badge.active { display: inline-block; }
+
+  /* ── Edit controls (parent-only) ── */
+  .edit-btn {
+    display: none; padding: 0.3rem 0.8rem; border-radius: 8px; border: 2px solid var(--shared);
+    background: none; color: var(--shared); font-weight: 600; font-size: 0.8rem;
+    cursor: pointer; margin-left: 0.5rem; transition: all 0.2s;
+  }
+  .edit-btn:hover { background: var(--shared); color: white; }
+  .parent-mode .edit-btn { display: inline-block; }
+
+  /* ── Grocery List ── */
+  .grocery-input-row { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+  .grocery-input-row input {
+    flex: 1; padding: 0.7rem 1rem; border-radius: 10px;
+    border: 2px solid var(--border); font-size: 1rem; outline: none; transition: border-color 0.2s;
+  }
+  .grocery-input-row input:focus { border-color: var(--shared); }
+  .grocery-input-row button {
+    padding: 0.7rem 1.2rem; border-radius: 10px; border: none;
+    background: var(--shared); color: white; font-weight: 600;
+    font-size: 1rem; cursor: pointer; transition: background 0.2s;
+  }
+  .grocery-input-row button:hover { background: #d68910; }
+  .grocery-input-row button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .grocery-list { list-style: none; }
+  .grocery-list li {
+    padding: 1rem 1.25rem; border-radius: 14px; margin-bottom: 0.5rem;
+    background: var(--card); display: flex; align-items: center; gap: 1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer;
+    transition: background 0.2s, transform 0.15s; font-size: 1.05rem;
+    border: 2px solid transparent;
+  }
+  .grocery-list li:hover { background: #fef9f0; transform: translateX(4px); }
+  .grocery-list li .check {
+    width: 28px; height: 28px; border-radius: 8px;
+    border: 2px solid var(--border); display: flex; align-items: center;
+    justify-content: center; font-size: 1rem; flex-shrink: 0; transition: all 0.2s;
+  }
+  .grocery-list li.checked .check { background: #27ae60; border-color: #27ae60; color: white; }
+  .grocery-list li.checked span { text-decoration: line-through; color: var(--muted); }
+  .grocery-list li .delete-btn {
+    margin-left: auto; background: none; border: none; font-size: 1.1rem;
+    cursor: pointer; opacity: 0.3; transition: opacity 0.2s;
+  }
+  .grocery-list li .delete-btn:hover { opacity: 1; }
+  .grocery-count {
+    font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem;
+    padding: 0.4rem 0.8rem; background: var(--card); border-radius: 8px; display: inline-block;
+  }
+
+  /* ── Piggy bank ── */
+  .piggy-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .piggy {
+    flex: 1; min-width: 160px; background: var(--card); border-radius: 16px;
+    padding: 1.2rem; text-align: center; box-shadow: var(--shadow);
+    position: relative; overflow: hidden;
+  }
+  .piggy::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+  .piggy.caylee-pig::before { background: var(--caylee); }
+  .piggy.sarah-pig::before { background: var(--sarah); }
+  .piggy .pig-emoji { font-size: 2rem; margin-bottom: 0.5rem; }
+  .piggy .pig-name { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem; }
+  .piggy .pig-amount { font-size: 1.8rem; font-weight: 800; }
+  .piggy .pig-interest { font-size: 0.75rem; color: #27ae60; margin-top: 0.25rem; }
+  .piggy-actions { margin-top: 0.75rem; display: none; gap: 0.5rem; }
+  .parent-mode .piggy-actions { display: flex; justify-content: center; }
+  .piggy-actions input {
+    width: 80px; padding: 0.3rem; border-radius: 6px; border: 1px solid var(--border);
+    text-align: center; font-size: 0.9rem;
+  }
+  .piggy-actions button {
+    padding: 0.3rem 0.8rem; border-radius: 6px; border: none;
+    font-size: 0.8rem; cursor: pointer; font-weight: 600;
+  }
+  .piggy-actions .deposit-btn { background: #27ae60; color: white; }
+  .piggy-actions .withdraw-btn { background: #e74c3c; color: white; }
+
+  /* ── Chore Grid ── */
+  .chore-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; }
+  .chore-card {
+    background: var(--card); border-radius: 12px; padding: 0.9rem;
+    box-shadow: var(--shadow); display: flex; align-items: center; gap: 0.75rem;
+  }
+  .chore-card .chore-icon { font-size: 1.5rem; }
+  .chore-card .chore-info h4 { font-size: 0.85rem; }
+  .chore-card .chore-info p { font-size: 0.75rem; color: var(--muted); }
+  .chore-card .chore-check {
+    margin-left: auto; width: 28px; height: 28px; border-radius: 8px;
+    border: 2px solid var(--border); display: flex; align-items: center;
+    justify-content: center; cursor: pointer; flex-shrink: 0; transition: all 0.2s;
+  }
+  .chore-card.completed .chore-check { background: #27ae60; border-color: #27ae60; color: white; }
+  .chore-card.completed .chore-info h4 { text-decoration: line-through; color: var(--muted); }
+
+  /* ── Loading spinner ── */
+  .loading { text-align: center; padding: 2rem; color: var(--muted); }
+  .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid var(--border);
+    border-top-color: var(--shared); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Status toast ── */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    background: #333; color: white; padding: 0.75rem 1.5rem; border-radius: 12px;
+    font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; z-index: 200; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ── Responsive ── */
+  @media (max-width: 700px) {
+    .family-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .dash-body { padding: 1rem; }
+    .cards-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ PIN GATE MODAL ═══════════════ -->
+<div class="pin-overlay" id="pin-overlay">
+  <div class="pin-box">
+    <h3>🔒 Parent Zone</h3>
+    <p>Enter the 4-digit PIN to unlock editing</p>
+    <input type="text" class="pin-input" id="pin-input" maxlength="4" placeholder="••••" onkeydown="if(event.key==='Enter')submitPin()">
+    <div class="pin-error" id="pin-error"></div>
+    <button class="pin-btn" onclick="submitPin()">Unlock</button>
+    <br><button class="pin-close" onclick="closePin()">Cancel</button>
+  </div>
+</div>
+
+<!-- ═══════════════ TOAST ═══════════════ -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════ LANDING PAGE ═══════════════ -->
+<div id="landing" class="page active">
+  <div class="landing">
+    <h1>👨‍👩‍👧‍👧 Hinds Family</h1>
+    <p class="subtitle">Tap a person or the hub to open their dashboard</p>
+    <div class="family-grid">
+      <div class="family-card shaka" onclick="openDash('shaka')"><div class="avatar">S</div><h3>Shaka</h3><p>Dad · Senpai/CEO</p></div>
+      <div class="family-card candy" onclick="openDash('candy')"><div class="avatar">C</div><h3>Candy</h3><p>Mom · YN/Multi-tasker</p></div>
+      <div class="family-card caylee" onclick="openDash('caylee')"><div class="avatar">C</div><h3>Caylee</h3><p>Creative Mind · 13</p></div>
+      <div class="family-card sarah" onclick="openDash('sarah')"><div class="avatar">S</div><h3>Sarah</h3><p>Game Builder · 11</p></div>
+      <div class="family-card shared" onclick="openDash('shared')" style="grid-column: 1 / -1; max-width: 300px; justify-self: center;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🏠</div>
+        <h3>Family Hub</h3><p>Shared tasks & lists</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SHAKA DASHBOARD ═══════════════ -->
+<div id="shaka" class="page shaka-dash">
+  <div class="dash-header">
+    <button class="back-btn" onclick="showPage('landing')">←</button>
+    <div><h2>Shaka's Dashboard</h2><span class="role">Manager & Dad</span></div>
+  </div>
+  <div class="dash-body">
+    <div class="section">
+      <div class="section-title"><span class="icon">✈️</span> Upcoming Travel</div>
+      <div class="cards-row">
+        <div class="dash-card"><h4>Family Vacation</h4><div class="meta" id="shaka-vacation-meta">Loading...</div><div class="value" id="shaka-vacation-val">—</div></div>
+        <div class="dash-card"><h4>Next Trip</h4><div class="meta">Work travel</div><div class="value">—</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">📅</span> Calendar</div>
+      <div class="cards-row">
+        <div class="dash-card"><h4>Today</h4><div class="meta" id="shaka-today"></div></div>
+        <div class="dash-card"><h4>This Week</h4><div class="meta">3 meetings</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">💼</span> Meetings</div>
+      <div class="cards-row">
+        <div class="dash-card"><h4>Standup</h4><div class="meta">Daily · 9:30 AM</div></div>
+        <div class="dash-card"><h4>Sprint Review</h4><div class="meta">Weekly</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CANDY DASHBOARD ═══════════════ -->
+<div id="candy" class="page candy-dash">
+  <div class="dash-header">
+    <button class="back-btn" onclick="showPage('landing')">←</button>
+    <div><h2>Candy's Dashboard</h2><span class="role">Mom & Family Coordinator</span></div>
+  </div>
+  <div class="dash-body">
+    <div class="section">
+      <div class="section-title"><span class="icon">🎉</span> Kids Events</div>
+      <div class="cards-row">
+        <div class="dash-card"><h4>Caylee — School Event</h4><div class="meta">TBD</div></div>
+        <div class="dash-card"><h4>Sarah — Game Jam</h4><div class="meta">TBD</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">⛳</span> Golf Events</div>
+      <div class="cards-row">
+        <div class="dash-card"><h4>Golf Tournament</h4><div class="meta">Schedule upcoming events</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">🚣</span> Dragon Boat Schedule</div>
+      <div class="cards-row">
+        <div class="dash-card"><h4>Practice Sessions</h4><div class="meta">Weekly schedule</div></div>
+        <div class="dash-card"><h4>Upcoming Races</h4><div class="meta">Track events</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">🏫</span> School Schedule</div>
+      <div class="cards-row">
+        <div class="dash-card"><h4>Caylee — Term Dates</h4><div class="meta">School calendar</div></div>
+        <div class="dash-card"><h4>Sarah — Term Dates</h4><div class="meta">School calendar</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CAYLEE DASHBOARD ═══════════════ -->
+<div id="caylee" class="page caylee-dash caylee-fun kid-theme">
+  <div class="dash-header">
+    <button class="back-btn" onclick="showPage('landing')">←</button>
+    <div><h2>Caylee's Dashboard ✨</h2><span class="role">Creative Superstar · 13</span></div>
+  </div>
+  <div class="dash-body">
+    <div class="section">
+      <div class="section-title"><span class="icon">📚</span> School Assignments</div>
+      <div class="cards-row"><div class="dash-card"><h4>Current Assignments</h4><div class="meta">Track homework & projects</div></div>
+        <div class="dash-card"><h4>Due This Week</h4><div class="meta">Don't forget deadlines!</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">🎨</span> Creative Projects</div>
+      <div class="cards-row"><div class="dash-card"><h4>Active Projects</h4><div class="meta">Writing, art, whatever you're creating</div></div>
+        <div class="dash-card"><h4>Ideas & Inspiration</h4><div class="meta">Your creative playground</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">📅</span> School Calendar</div>
+      <div class="cards-row"><div class="dash-card"><h4>Key Dates</h4><div class="meta">Tests, field trips, holidays</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">⏰</span> Homework Schedule</div>
+      <div class="cards-row"><div class="dash-card"><h4>Study Blocks</h4><div class="meta">Plan your best work time</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SARAH DASHBOARD ═══════════════ -->
+<div id="sarah" class="page sarah-dash sarah-fun kid-theme">
+  <div class="dash-header">
+    <button class="back-btn" onclick="showPage('landing')">←</button>
+    <div><h2>Sarah's Dashboard 🎮</h2><span class="role">Game Builder · 11</span></div>
+  </div>
+  <div class="dash-body">
+    <div class="section">
+      <div class="section-title"><span class="icon">📚</span> School Assignments</div>
+      <div class="cards-row"><div class="dash-card"><h4>Current Assignments</h4><div class="meta">Track homework & projects</div></div>
+        <div class="dash-card"><h4>Due This Week</h4><div class="meta">Don't forget deadlines!</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">📝</span> Homework Schedule</div>
+      <div class="cards-row"><div class="dash-card"><h4>Study Time</h4><div class="meta">Plan your homework blocks</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">📅</span> School Calendar</div>
+      <div class="cards-row"><div class="dash-card"><h4>Key Dates</h4><div class="meta">Tests, field trips, holidays</div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">🎮</span> Game Projects</div>
+      <div class="cards-row"><div class="dash-card"><h4>My Games</h4><div class="meta">What are you building? 🕹️</div></div>
+        <div class="dash-card"><h4>Learning Goals</h4><div class="meta">Scratch, Python, p5.js… pick a quest!</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SHARED DASHBOARD ═══════════════ -->
+<div id="shared" class="page shared-theme shared-dash">
+  <div class="dash-header">
+    <button class="back-btn" onclick="showPage('landing')">←</button>
+    <div>
+      <h2>Family Hub 🏠 <span class="parent-badge" id="parent-badge">🔓 Parent</span></h2>
+      <span class="role">Everything for everyone</span>
+    </div>
+    <button class="edit-btn" onclick="openPin()">🔓 Unlock Edit</button>
+  </div>
+  <div class="dash-body">
+    <!-- Vacation Countdown -->
+    <div class="section">
+      <div class="section-title"><span class="icon">🌴</span> Vacation Countdown</div>
+      <div class="cards-row">
+        <div class="dash-card" style="text-align:center; min-width:200px;">
+          <h4>Next Family Vacation</h4>
+          <div class="value" id="vacation-countdown"><span class="spinner"></span></div>
+          <div class="meta" id="vacation-meta">Loading from server...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Family Events -->
+    <div class="section">
+      <div class="section-title"><span class="icon">🎉</span> Family Events</div>
+      <div class="cards-row"><div class="dash-card"><h4>Upcoming Events</h4><div class="meta">Coming soon!</div></div></div>
+    </div>
+
+    <!-- Groceries -->
+    <div class="section">
+      <div class="section-title"><span class="icon">🛒</span> Grocery List
+        <span class="parent-badge" id="grocery-badge"></span></div>
+      <div class="grocery-input-row">
+        <input type="text" id="grocery-input" placeholder="Add an item (e.g. Milk, Bread)..." onkeydown="if(event.key==='Enter')addGrocery()">
+        <button onclick="addGrocery()">+ Add</button>
+      </div>
+      <div class="grocery-count" id="grocery-count">Loading...</div>
+      <ul class="grocery-list" id="grocery-list"><li class="loading"><div class="spinner"></div></li></ul>
+    </div>
+
+    <!-- Chores -->
+    <div class="section">
+      <div class="section-title"><span class="icon">🧹</span> Chore Schedule
+        <span class="edit-btn" onclick="openPin()">🔓 Unlock Edit</span></div>
+      <div class="chore-grid" id="chore-grid">
+        <div class="chore-card"><div class="chore-icon">🧹</div><div class="chore-info"><h4>Clean Room</h4><p>Both girls daily</p><div class="chore-check" onclick="toggleChore(this, 0)"></div></div></div>
+        <div class="chore-card"><div class="chore-icon">🍽️</div><div class="chore-info"><h4>Clear Table</h4><p>After each meal</p><div class="chore-check" onclick="toggleChore(this, 1)"></div></div></div>
+        <div class="chore-card"><div class="chore-icon">🗑️</div><div class="chore-info"><h4>Take Out Trash</h4><p>Rotate weekly</p><div class="chore-check" onclick="toggleChore(this, 2)"></div></div></div>
+        <div class="chore-card"><div class="chore-icon">🐾</div><div class="chore-info"><h4>Pet Care</h4><p>Feed & walk</p><div class="chore-check" onclick="toggleChore(this, 3)"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Piggy Banks -->
+    <div class="section">
+      <div class="section-title"><span class="icon">🐷</span> Virtual Piggy Banks
+        <span class="edit-btn" onclick="openPin()">🔓 Unlock Edit</span></div>
+      <div class="piggy-row">
+        <div class="piggy caylee-pig">
+          <div class="pig-emoji">🐷</div>
+          <div class="pig-name">Caylee's Bank</div>
+          <div class="pig-amount" id="piggy-caylee">Loading...</div>
+          <div class="pig-interest">↑ 1% monthly interest</div>
+          <div class="piggy-actions">
+            <input type="number" id="deposit-caylee" placeholder="$" min="0" step="0.01">
+            <button class="deposit-btn" onclick="piggyAction('deposit', 'caylee')">+ Deposit</button>
+            <button class="withdraw-btn" onclick="piggyAction('withdraw', 'caylee')">− Withdraw</button>
+          </div>
+        </div>
+        <div class="piggy sarah-pig">
+          <div class="pig-emoji">🐷</div>
+          <div class="pig-name">Sarah's Bank</div>
+          <div class="pig-amount" id="piggy-sarah">Loading...</div>
+          <div class="pig-interest">↑ 1% monthly interest</div>
+          <div class="piggy-actions">
+            <input type="number" id="deposit-sarah" placeholder="$" min="0" step="0.01">
+            <button class="deposit-btn" onclick="piggyAction('deposit', 'sarah')">+ Deposit</button>
+            <button class="withdraw-btn" onclick="piggyAction('withdraw', 'sarah')">− Withdraw</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ═══════════════════════════════════════════
+  //  CONFIG
+  // ═══════════════════════════════════════════
+  // API URL — relative path works when served from the same FastAPI server
+  const API = '/api';
+
+  // ═══════════════════════════════════════════
+  //  STATE
+  // ═══════════════════════════════════════════
+  let parentMode = false;
+  let groceries = [];
+  let chores = [];
+  let piggyData = [];
+  let vacationData = [];
+
+  // ═══════════════════════════════════════════
+  //  NAVIGATION
+  // ═══════════════════════════════════════════
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'shared') loadSharedData();
+    if (id === 'shaka') loadShakaData();
+  }
+  function openDash(person) { showPage(person); }
+
+  // ═══════════════════════════════════════════
+  //  API HELPERS
+  // ═══════════════════════════════════════════
+  async function apiFetch(url, options = {}) {
+    try {
+      const resp = await fetch(url, {
+        headers: { 'Content-Type': 'application/json', ...options.headers },
+        ...options,
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({ detail: 'Request failed' }));
+        throw new Error(err.detail || `HTTP ${resp.status}`);
+      }
+      return await resp.json();
+    } catch (e) {
+      console.error('API Error:', e);
+      showToast('⚠️ Could not connect to server. Check backend is running.');
+      throw e;
+    }
+  }
+
+  // ═══════════════════════════════════════════
+  //  TOAST
+  // ═══════════════════════════════════════════
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ═══════════════════════════════════════════
+  //  PIN GATE
+  // ═══════════════════════════════════════════
+  function openPin() {
+    document.getElementById('pin-overlay').classList.add('active');
+    document.getElementById('pin-input').value = '';
+    document.getElementById('pin-error').textContent = '';
+    setTimeout(() => document.getElementById('pin-input').focus(), 100);
+  }
+  function closePin() {
+    document.getElementById('pin-overlay').classList.remove('active');
+  }
+  async function submitPin() {
+    const pin = document.getElementById('pin-input').value;
+    if (pin.length !== 4) {
+      document.getElementById('pin-error').textContent = 'PIN must be 4 digits';
+      return;
+    }
+    try {
+      await apiFetch(`${API}/auth/verify`, { method: 'POST', body: JSON.stringify({ pin }) });
+      parentMode = true;
+      closePin();
+      document.getElementById('pin-error').textContent = '';
+      applyParentMode();
+      showToast('✅ Parent mode unlocked!');
+    } catch (e) {
+      document.getElementById('pin-error').textContent = 'Wrong PIN. Try again.';
+    }
+  }
+  function applyParentMode() {
+    const hub = document.getElementById('shared');
+    hub.classList.toggle('parent-mode', parentMode);
+    document.getElementById('parent-badge').classList.toggle('active', parentMode);
+  }
+
+  // ═══════════════════════════════════════════
+  //  GROCERY LIST (API-powered)
+  // ═══════════════════════════════════════════
+  async function loadGroceries() {
+    try {
+      groceries = await apiFetch(`${API}/groceries`);
+      renderGroceries();
+    } catch (e) { /* already shown by apiFetch */ }
+  }
+  function renderGroceries() {
+    const ul = document.getElementById('grocery-list');
+    if (groceries.length === 0) {
+      ul.innerHTML = '<li style="justify-content:center;color:var(--muted);box-shadow:none;background:none;">No items yet — add one above!</li>';
+    } else {
+      ul.innerHTML = groceries.map(g => `
+        <li class="${g.checked ? 'checked' : ''}" onclick="toggleGrocery(${g.id})">
+          <div class="check">${g.checked ? '✓' : ''}</div>
+          <span>${g.name}</span>
+          ${parentMode ? `<button class="delete-btn" onclick="event.stopPropagation();deleteGrocery(${g.id})">✕</button>` : ''}
+        </li>
+      `).join('');
+    }
+    updateGroceryCount();
+  }
+  async function toggleGrocery(id) {
+    const item = groceries.find(g => g.id === id);
+    if (!item) return;
+    await apiFetch(`${API}/groceries/${id}`, {
+      method: 'PUT', body: JSON.stringify({ checked: !item.checked })
+    });
+    item.checked = !item.checked;
+    renderGroceries();
+  }
+  async function addGrocery() {
+    const input = document.getElementById('grocery-input');
+    const text = input.value.trim();
+    if (!text) return;
+    try {
+      const newItem = await apiFetch(`${API}/groceries`, {
+        method: 'POST', body: JSON.stringify({ name: text })
+      });
+      groceries.unshift(newItem);
+      renderGroceries();
+      input.value = '';
+      showToast(`✅ Added "${text}"`);
+    } catch (e) { /* error shown by apiFetch */ }
+  }
+  async function deleteGrocery(id) {
+    if (!confirm('Remove this item?')) return;
+    try {
+      await apiFetch(`${API}/groceries/${id}`, { method: 'DELETE' });
+      groceries = groceries.filter(g => g.id !== id);
+      renderGroceries();
+      showToast('🗑️ Item removed');
+    } catch (e) { /* error shown */ }
+  }
+  function updateGroceryCount() {
+    const total = groceries.length;
+    const checked = groceries.filter(g => g.checked).length;
+    document.getElementById('grocery-count').textContent = `${checked}/${total} completed`;
+  }
+
+  // ═══════════════════════════════════════════
+  //  PIGGY BANKS (API-powered)
+  // ═══════════════════════════════════════════
+  async function loadPiggyBanks() {
+    try {
+      piggyData = await apiFetch(`${API}/piggy`);
+      renderPiggyBanks();
+    } catch (e) { /* already shown */ }
+  }
+  function renderPiggyBanks() {
+    const caylee = piggyData.find(p => p.name === 'caylee');
+    const sarah = piggyData.find(p => p.name === 'sarah');
+    document.getElementById('piggy-caylee').textContent = caylee ? `$${caylee.balance.toFixed(2)}` : '—';
+    document.getElementById('piggy-sarah').textContent = sarah ? `$${sarah.balance.toFixed(2)}` : '—';
+  }
+  async function piggyAction(action, name) {
+    const input = document.getElementById(`deposit-${name}`);
+    const amount = parseFloat(input.value);
+    if (!amount || amount <= 0) { showToast('⚠️ Enter a valid amount'); return; }
+    try {
+      await apiFetch(`${API}/piggy/${action}`, {
+        method: 'POST', body: JSON.stringify({ name, amount })
+      });
+      input.value = '';
+      await loadPiggyBanks();
+      showToast(action === 'deposit' ? `✅ $${amount} added to ${name}'s bank` : `✅ $${amount} withdrawn from ${name}'s bank`);
+    } catch (e) { /* error shown */ }
+  }
+
+  // ═══════════════════════════════════════════
+  //  CHORES (simple toggle)
+  // ═══════════════════════════════════════════
+  async function toggleChore(el, index) {
+    const card = el.closest('.chore-card');
+    card.classList.toggle('completed');
+    showToast(card.classList.contains('completed') ? '✅ Chore done!' : '↩️ Chore unchecked');
+  }
+
+  // ═══════════════════════════════════════════
+  //  VACATION COUNTDOWN
+  // ═══════════════════════════════════════════
+  async function loadVacation() {
+    try {
+      vacationData = await apiFetch(`${API}/vacation`);
+      renderVacation();
+    } catch (e) { /* already shown */ }
+  }
+  function renderVacation() {
+    const now = new Date();
+    const upcoming = vacationData.filter(v => new Date(v.date) > now).sort((a, b) => new Date(a.date) - new Date(b.date));
+    const el = document.getElementById('vacation-countdown');
+    const meta = document.getElementById('vacation-meta');
+    if (upcoming.length === 0) {
+      el.textContent = '—';
+      meta.textContent = 'No vacations set. Tap "🔓 Unlock Edit" to add one.';
+    } else {
+      const next = upcoming[0];
+      const diff = Math.ceil((new Date(next.date) - now) / (1000 * 60 * 60 * 24));
+      el.textContent = diff > 0 ? `${diff} days` : '🎉 Today!';
+      meta.textContent = next.label + ' — ' + next.date;
+    }
+  }
+
+  // ═══════════════════════════════════════════
+  //  SHAKA DATA
+  // ═══════════════════════════════════════════
+  function loadShakaData() {
+    const today = new Date();
+    const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const el = document.getElementById('shaka-today');
+    if (el) el.textContent = today.toLocaleDateString('en-US', opts);
+  }
+
+  // ═══════════════════════════════════════════
+  //  LOAD SHARED DATA
+  // ═══════════════════════════════════════════
+  function loadSharedData() {
+    loadGroceries();
+    loadPiggyBanks();
+    loadVacation();
+    applyParentMode();
+  }
+
+  // ═══════════════════════════════════════════
+  //  INIT
+  // ═══════════════════════════════════════════
+  document.addEventListener('DOMContentLoaded', () => {
+    loadShakaData();
+  });
+</script>
+</body>
+</html>
