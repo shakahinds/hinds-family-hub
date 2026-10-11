@@ -487,8 +487,20 @@
   // ═══════════════════════════════════════════
   //  CONFIG
   // ═══════════════════════════════════════════
-  // API URL — relative path works when served from the same FastAPI server
-  const API = '/api';
+  // Detect where we're hosted and set the API URL automatically
+  const hostname = window.location.hostname;
+  let API;
+  if (hostname === 'localhost' || hostname === '127.0.0.1') {
+    // Running locally — same FastAPI server serves the HTML
+    API = '/api';
+  } else if (hostname === 'shakahinds.github.io') {
+    // GitHub Pages — API is on Render (update this URL after deploying)
+    API = 'https://YOUR-RENDER-APP.onrender.com/api';
+  } else {
+    // Tailscale or other IP — same server
+    API = '/api';
+  }
+  console.log('Dashboard running on', hostname, '→ API:', API);
 
   // ═══════════════════════════════════════════
   //  STATE
