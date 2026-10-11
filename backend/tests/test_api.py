@@ -6,7 +6,7 @@ import os
 sys.path.insert(0, os.path.dirname(__file__) + "/..")
 
 from fastapi.testclient import TestClient
-from database import init_db, get_connection
+from database import init_db, get_db
 
 from main import app
 
@@ -15,17 +15,16 @@ client = TestClient(app)
 
 @pytest.fixture(autouse=True)
 def setup_db():
-    """Initialize a fresh DB before each test."""
+    """Initialize a fresh DB before each test, then clean up."""
     init_db()
     yield
-    # Clean up
-    conn = get_connection()
-    conn.execute("DELETE FROM groceries")
-    conn.execute("DELETE FROM piggy_banks")
-    conn.execute("DELETE FROM chores")
-    conn.execute("DELETE FROM vacation")
-    conn.commit()
-    conn.close()
+    # Clean up tables
+    with get_db() as db:
+        db.execute("DELETE FROM groceries")
+        db.execute("DELETE FROM piggy_banks")
+        db.execute("DELETE FROM chores")
+        db.execute("DELETE FROM vacation")
+        db.commit()
 
 
 # ── Groceries ──
