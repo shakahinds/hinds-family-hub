@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shaka Family Dashboard</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --text: #1d1d1f;
+    --muted: #86868b;
+    --border: #d2d2d7;
+    --shaka: #2c3e50;
+    --candy: #3498db;
+    --caylee: #e74c3c;
+    --sarah: #2ecc71;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── Landing Page ── */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  .landing { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem; }
+  .landing h1 { font-size: 2.5rem; margin-bottom: 0.25rem; letter-spacing: -0.02em; }
+  .landing .subtitle { color: var(--muted); font-size: 1.1rem; margin-bottom: 3rem; }
+
+  .family-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; max-width: 500px; width: 100%; }
+  .family-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 3px solid transparent;
+  }
+  .family-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+  .family-card.shaka:hover { border-color: var(--shaka); }
+  .family-card.candy:hover { border-color: var(--candy); }
+  .family-card.caylee:hover { border-color: var(--caylee); }
+  .family-card.sarah:hover { border-color: var(--sarah); }
+
+  .avatar { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2rem; color: white; font-weight: 700; }
+  .shaka .avatar { background: var(--shaka); }
+  .candy .avatar { background: var(--candy); }
+  .caylee .avatar { background: var(--caylee); }
+  .sarah .avatar { background: var(--sarah); }
+
+  .family-card h3 { font-size: 1.2rem; margin-bottom: 0.25rem; }
+  .family-card p { color: var(--muted); font-size: 0.85rem; }
+
+  /* ── Dashboard Header ── */
+  .dash-header { background: var(--card); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; }
+  .back-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; padding: 0.25rem 0.5rem; border-radius: 8px; transition: background 0.2s; }
+  .back-btn:hover { background: var(--bg); }
+  .dash-header h2 { font-size: 1.3rem; flex: 1; }
+  .dash-header .role { color: var(--muted); font-size: 0.85rem; }
+
+  /* ── Sections ── */
+  .dash-body { padding: 1.5rem 2rem; max-width: 900px; margin: 0 auto; }
+  .section { margin-bottom: 2rem; }
+  .section-title { font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+  .section-title .icon { font-size: 1.1rem; }
+
+  .cards-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+  .dash-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 1rem;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--border);
+  }
+  .dash-card h4 { font-size: 0.9rem; margin-bottom: 0.25rem; }
+  .dash-card .meta { color: var(--muted); font-size: 0.8rem; }
+  .dash-card .value { font-size: 1.4rem; font-weight: 700; margin-top: 0.25rem; }
+
+  .shaka-dash .dash-card { border-left-color: var(--shaka); }
+  .candy-dash .dash-card { border-left-color: var(--candy); }
+  .caylee-dash .dash-card { border-left-color: var(--caylee); }
+  .sarah-dash .dash-card { border-left-color: var(--sarah); }
+
+  /* ── Shared Dashboard (fun) ── */
+  .shared-dash .dash-card {
+    border-radius: 14px;
+    background: linear-gradient(135deg, #fff 0%, #fef9f0 100%);
+  }
+
+  /* ── Kid Styling ── */
+  .kid-theme { background: var(--bg); }
+  .kid-theme .dash-card { border-radius: 18px; border-left-width: 5px; }
+  .kid-theme .section-title { font-size: 1.15rem; }
+  .kid-theme .family-card { border-radius: 22px; padding: 2.2rem 1.5rem; }
+  .kid-theme .avatar { width: 80px; height: 80px; font-size: 2.2rem; border-radius: 24px; }
+
+  /* Caylee fun colors */
+  .caylee-fun {
+    --card: linear-gradient(135deg, #fff 0%, #ffeef5 100%);
+    --bg: #fff5f7;
+  }
+  .caylee-fun .dash-card {
+    border-radius: 20px;
+    border-left-width: 5px;
+    background: linear-gradient(135deg, #fff 0%, #ffe8f0 100%);
+    box-shadow: 0 4px 16px rgba(231,76,60,0.1);
+  }
+  .caylee-fun .avatar {
+    border-radius: 28px;
+    width: 84px; height: 84px; font-size: 2.4rem;
+  }
+  .caylee-fun .dash-card::after {
+    content: '✨';
+    position: absolute; top: 8px; right: 12px; font-size: 0.8rem;
+  }
+
+  /* Sarah fun colors */
+  .sarah-fun {
+    --bg: #f0fff4;
+  }
+  .sarah-fun .dash-card {
+    border-radius: 20px;
+    border-left-width: 5px;
+    background: linear-gradient(135deg, #fff 0%, #e8fff0 100%);
+    box-shadow: 0 4px 16px rgba(46,204,113,0.1);
+  }
+  .sarah-fun .avatar {
+    border-radius: 28px;
+    width: 84px; height: 84px; font-size: 2.4rem;
+  }
+  .sarah-fun .dash-card::after {
+    content: '🎮';
+    position: absolute; top: 8px; right: 12px; font-size: 0.8rem;
+  }
+
+  /* ── Shared dashboard fun styling ── */
+  .shared-theme {
+    --bg: linear-gradient(135deg, #fef9f0 0%, #fff5f7 50%, #f0fff4 100%);
+  }
+  .shared-theme .dash-card {
+    border-radius: 18px;
+    border-left-width: 5px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+
+  /* ── Piggy bank ── */
+  .piggy-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .piggy {
+    flex: 1; min-width: 160px;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 1.2rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .piggy::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  }
+  .piggy.caylee-pig::before { background: var(--caylee); }
+  .piggy.sarah-pig::before { background: var(--sarah); }
+  .piggy .pig-emoji { font-size: 2rem; margin-bottom: 0.5rem; }
+  .piggy .pig-name { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem; }
+  .piggy .pig-amount { font-size: 1.8rem; font-weight: 800; }
+  .piggy .pig-interest { font-size: 0.75rem; color: #27ae60; margin-top: 0.25rem; }
+
+  /* ── Grocery List ── */
+  .grocery-list { list-style: none; }
+  .grocery-list li {
+    padding: 0.6rem 1rem;
+    border-radius: 10px;
+    margin-bottom: 0.4rem;
+    background: var(--card);
+    display: flex; align-items: center; gap: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .grocery-list li:hover { background: #f9f9f9; }
+  .grocery-list li .check {
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+  .grocery-list li.checked .check { background: #27ae60; border-color: #27ae60; color: white; }
+  .grocery-list li.checked span { text-decoration: line-through; color: var(--muted); }
+
+  /* ── Chore Grid ── */
+  .chore-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; }
+  .chore-card {
+    background: var(--card); border-radius: 12px; padding: 0.9rem;
+    box-shadow: var(--shadow); display: flex; align-items: center; gap: 0.75rem;
+  }
+  .chore-card .chore-icon { font-size: 1.5rem; }
+  .chore-card .chore-info h4 { font-size: 0.85rem; }
+  .chore-card .chore-info p { font-size: 0.75rem; color: var(--muted); }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .family-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .dash-body { padding: 1rem; }
+    .cards-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ LANDING PAGE ═══════════════ -->
+<div id="landing" class="page active">
+  <div class="landing">
+    <h1>👨‍👩‍👧‍👧 Shaka's Family</h1>
+    <p class="subtitle">Tap a person to open their dashboard</p>
+    <div class="family-grid">
+      <div class="family-card shaka" onclick="openDash('shaka')">
+        <div class="avatar">S</div>
+        <h3>Shaka</h3>
+        <p>Dad · Manager</p>
+      </div>
+      <div class="family-card candy" onclick="openDash('candy')">
+        <div class="avatar">C</div>
+        <h3>Candy</h3>
+        <p>Mom · Multi-tasker</p>
+      </div>
+      <div class="family-card caylee" onclick="openDash('caylee')">
+        <div class="avatar">C</div>
+        <h3>Caylee</h3>
+        <p>Creative Mind · 13</p>
+      </div>
+      <div class="family-card sarah" onclick="openDash('sarah')">
+        <div class="avatar">S</div>
+        <h3>Sarah</h3>
+        <p>Game Builder · 11</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SHAKA DASHBOARD ═══════════════ -->
+<div id="shaka" class="page shaka-dash">
+  <div class="dash-header">
+    <button class="back-btn" onclick="showPage('landing')">←</button>
+    <div>
+      <h2>Shaka's Dashboard</h2>
+      <span class="role">Manager & Dad</span>
+    </div>
+  </div>
+  <div class="dash-body">
+    <div class="section">
+      <div class="section-title"><span class="icon">✈️</span> Upcoming Travel</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Family Vacation</h4>
+          <div class="meta">TBD — Planning needed</div>
+          <div class="value">—</div>
+        </div>
+        <div class="dash-card">
+          <h4>Next Trip</h4>
+          <div class="meta">Work travel</div>
+          <div class="value">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">📅</span> Calendar</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Today</h4>
+          <div class="meta" id="shaka-today"></div>
+        </div>
+        <div class="dash-card">
+          <h4>This Week</h4>
+          <div class="meta">3 meetings</div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">💼</span> Meetings</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Standup</h4>
+          <div class="meta">Daily · 9:30 AM</div>
+        </div>
+        <div class="dash-card">
+          <h4>Sprint Review</h4>
+          <div class="meta">Weekly</div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">🤝</span> Networking</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Industry Events</h4>
+          <div class="meta">Keep track of upcoming events</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CANDY DASHBOARD ═══════════════ -->
+<div id="candy" class="page candy-dash">
+  <div class="dash-header">
+    <button class="back-btn" onclick="showPage('landing')">←</button>
+    <div>
+      <h2>Candy's Dashboard</h2>
+      <span class="role">Mom & Family Coordinator</span>
+    </div>
+  </div>
+  <div class="dash-body">
+    <div class="section">
+      <div class="section-title"><span class="icon">🎉</span> Kids Events</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Caylee — School Event</h4>
+          <div class="meta">TBD</div>
+        </div>
+        <div class="dash-card">
+          <h4>Sarah — Game Jam</h4>
+          <div class="meta">TBD</div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">⛳</span> Golf Events</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Golf Tournament</h4>
+          <div class="meta">Schedule upcoming events</div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">🚣</span> Dragon Boat Schedule</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Practice Sessions</h4>
+          <div class="meta">Weekly schedule</div>
+        </div>
+        <div class="dash-card">
+          <h4>Upcoming Races</h4>
+          <div class="meta">Track events</div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">🏫</span> School Schedule</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Caylee — Term Dates</h4>
+          <div class="meta">School calendar</div>
+        </div>
+        <div class="dash-card">
+          <h4>Sarah — Term Dates</h4>
+          <div class="meta">School calendar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CAYLEE DASHBOARD ═══════════════ -->
+<div id="caylee" class="page caylee-dash caylee-fun kid-theme">
+  <div class="dash-header">
+    <button class="back-btn" onclick="showPage('landing')">←</button>
+    <div>
+      <h2>Caylee's Dashboard ✨</h2>
+      <span class="role">Creative Superstar · 13</span>
+    </div>
+  </div>
+  <div class="dash-body">
+    <div class="section">
+      <div class="section-title"><span class="icon">📚</span> School Assignments</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Current Assignments</h4>
+          <div class="meta">Track homework & projects</div>
+        </div>
+        <div class="dash-card">
+          <h4>Due This Week</h4>
+          <div class="meta">Don't forget deadlines!</div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">🎨</span> Creative Projects</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Active Projects</h4>
+          <div class="meta">Writing, art, whatever you're creating</div>
+        </div>
+        <div class="dash-card">
+          <h4>Ideas & Inspiration</h4>
+          <div class="meta">Your creative playground</div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">📅</span> School Calendar</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Key Dates</h4>
+          <div class="meta">Tests, field trips, holidays</div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">⏰</span> Homework Schedule</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Study Blocks</h4>
+          <div class="meta">Plan your best work time</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SARAH DASHBOARD ═══════════════ -->
+<div id="sarah" class="page sarah-dash sarah-fun kid-theme">
+  <div class="dash-header">
+    <button class="back-btn" onclick="showPage('landing')">←</button>
+    <div>
+      <h2>Sarah's Dashboard 🎮</h2>
+      <span class="role">Game Builder · 11</span>
+    </div>
+  </div>
+  <div class="dash-body">
+    <div class="section">
+      <div class="section-title"><span class="icon">📚</span> School Assignments</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Current Assignments</h4>
+          <div class="meta">Track homework & projects</div>
+        </div>
+        <div class="dash-card">
+          <h4>Due This Week</h4>
+          <div class="meta">Don't forget deadlines!</div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">📝</span> Homework Schedule</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Study Time</h4>
+          <div class="meta">Plan your homework blocks</div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">📅</span> School Calendar</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Key Dates</h4>
+          <div class="meta">Tests, field trips, holidays</div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span class="icon">🎮</span> Game Projects</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>My Games</h4>
+          <div class="meta">What are you building? 🕹️</div>
+        </div>
+        <div class="dash-card">
+          <h4>Learning Goals</h4>
+          <div class="meta">Scratch, Python, p5.js… pick a quest!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SHARED DASHBOARD ═══════════════ -->
+<div id="shared" class="page shared-theme shared-dash">
+  <div class="dash-header">
+    <button class="back-btn" onclick="showPage('landing')">←</button>
+    <div>
+      <h2>Family Hub 🏠</h2>
+      <span class="role">Everything for everyone</span>
+    </div>
+  </div>
+  <div class="dash-body">
+    <!-- Vacation Countdown -->
+    <div class="section">
+      <div class="section-title"><span class="icon">🌴</span> Vacation Countdown</div>
+      <div class="cards-row">
+        <div class="dash-card" style="text-align:center; min-width:200px;">
+          <h4>Next Family Vacation</h4>
+          <div class="value" id="vacation-countdown">—</div>
+          <div class="meta">Set the date to see countdown</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Family Events -->
+    <div class="section">
+      <div class="section-title"><span class="icon">🎉</span> Family Events</div>
+      <div class="cards-row">
+        <div class="dash-card">
+          <h4>Upcoming Events</h4>
+          <div class="meta">Add family events to track them</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Groceries -->
+    <div class="section">
+      <div class="section-title"><span class="icon">🛒</span> Grocery List</div>
+      <ul class="grocery-list" id="grocery-list">
+        <li onclick="toggleGrocery(this)"><div class="check"></div><span>Milk</span></li>
+        <li onclick="toggleGrocery(this)"><div class="check"></div><span>Eggs</span></li>
+        <li onclick="toggleGrocery(this)"><div class="check"></div><span>Bread</span></li>
+        <li onclick="toggleGrocery(this)"><div class="check"></div><span>Fruits</span></li>
+        <li onclick="toggleGrocery(this)"><div class="check"></div><span>Snacks</span></li>
+      </ul>
+    </div>
+
+    <!-- Chores -->
+    <div class="section">
+      <div class="section-title"><span class="icon">🧹</span> Chore Schedule</div>
+      <div class="chore-grid">
+        <div class="chore-card"><div class="chore-icon">🧹</div><div class="chore-info"><h4>Clean Room</h4><p>Both girls daily</p></div></div>
+        <div class="chore-card"><div class="chore-icon">🍽️</div><div class="chore-info"><h4>Clear Table</h4><p>After each meal</p></div></div>
+        <div class="chore-card"><div class="chore-icon">🗑️</div><div class="chore-info"><h4>Take Out Trash</h4><p>Rotate weekly</p></div></div>
+        <div class="chore-card"><div class="chore-icon">🐾</div><div class="chore-info"><h4>Pet Care</h4><p>Feed & walk</p></div></div>
+      </div>
+    </div>
+
+    <!-- Piggy Banks -->
+    <div class="section">
+      <div class="section-title"><span class="icon">🐷</span> Virtual Piggy Banks</div>
+      <div class="piggy-row">
+        <div class="piggy caylee-pig">
+          <div class="pig-emoji">🐷</div>
+          <div class="pig-name">Caylee's Bank</div>
+          <div class="pig-amount">$0.00</div>
+          <div class="pig-interest">↑ 1% monthly interest</div>
+        </div>
+        <div class="piggy sarah-pig">
+          <div class="pig-emoji">🐷</div>
+          <div class="pig-name">Sarah's Bank</div>
+          <div class="pig-amount">$0.00</div>
+          <div class="pig-interest">↑ 1% monthly interest</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Navigation ──
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+  function openDash(person) {
+    showPage(person);
+  }
+
+  // ── Grocery Toggle ──
+  function toggleGrocery(li) {
+    li.classList.toggle('checked');
+    const check = li.querySelector('.check');
+    check.textContent = li.classList.contains('checked') ? '✓' : '';
+  }
+
+  // ── Set today's date ──
+  document.addEventListener('DOMContentLoaded', () => {
+    const today = new Date();
+    const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const el = document.getElementById('shaka-today');
+    if (el) el.textContent = today.toLocaleDateString('en-US', opts);
+
+    // Vacation countdown (set date here — change "2026-12-20" to your date)
+    const vacDate = new Date('2026-12-20');
+    const diff = vacDate - today;
+    const daysLeft = Math.ceil(diff / (1000 * 60 * 60 * 24));
+    const countdownEl = document.getElementById('vacation-countdown');
+    if (countdownEl && daysLeft > 0) {
+      countdownEl.textContent = daysLeft + ' days';
+    }
+  });
+</script>
+</body>
+</html>
